@@ -3,7 +3,7 @@ import { useApp, type ModelProvider } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Trash2, Eye, EyeOff, Server, Pencil } from "lucide-react";
+import { Plus, Trash2, Eye, EyeOff, Server, Pencil, Globe } from "lucide-react";
 import { toast } from "sonner";
 
 export default function SettingsPage() {
@@ -51,16 +51,16 @@ export default function SettingsPage() {
   const maskKey = (key: string) => key.slice(0, 6) + "••••••" + key.slice(-4);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold">模型配置</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h1 className="font-display text-3xl font-bold tracking-tight">模型配置</h1>
+          <p className="mt-2 text-muted-foreground">
             配置 AI 模型供应商，需兼容 OpenAI API 格式
           </p>
         </div>
         {!showForm && (
-          <Button onClick={() => setShowForm(true)} className="gap-2">
+          <Button onClick={() => setShowForm(true)} className="gap-2 gradient-primary hover:opacity-90 transition-opacity border-0">
             <Plus className="h-4 w-4" /> 添加供应商
           </Button>
         )}
@@ -68,33 +68,36 @@ export default function SettingsPage() {
 
       {/* Add/Edit Form */}
       {showForm && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">{editId ? "编辑供应商" : "添加新供应商"}</CardTitle>
+        <Card className="glass border-primary/20 animate-slide-up overflow-hidden">
+          <div className="absolute inset-0 gradient-subtle" />
+          <CardHeader className="relative">
+            <CardTitle className="text-lg">{editId ? "编辑供应商" : "添加新供应商"}</CardTitle>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="relative space-y-4">
             <div>
-              <label className="mb-1.5 block text-sm font-medium">
+              <label className="mb-2 block text-sm font-medium">
                 供应商名称 <span className="text-destructive">*</span>
               </label>
               <Input
                 placeholder='如 "DeepSeek"、"OpenAI"'
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="h-11"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium">
+              <label className="mb-2 block text-sm font-medium">
                 API 请求地址 <span className="text-destructive">*</span>
               </label>
               <Input
                 placeholder="https://api.openai.com/v1"
                 value={form.baseUrl}
                 onChange={(e) => setForm({ ...form, baseUrl: e.target.value })}
+                className="h-11"
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium">
+              <label className="mb-2 block text-sm font-medium">
                 API Key <span className="text-destructive">*</span>
               </label>
               <Input
@@ -102,10 +105,13 @@ export default function SettingsPage() {
                 placeholder="sk-..."
                 value={form.apiKey}
                 onChange={(e) => setForm({ ...form, apiKey: e.target.value })}
+                className="h-11"
               />
             </div>
-            <div className="flex gap-2">
-              <Button onClick={handleSave}>{editId ? "保存修改" : "添加"}</Button>
+            <div className="flex gap-2 pt-2">
+              <Button onClick={handleSave} className="gradient-primary hover:opacity-90 transition-opacity border-0">
+                {editId ? "保存修改" : "添加"}
+              </Button>
               <Button variant="outline" onClick={resetForm}>
                 取消
               </Button>
@@ -116,41 +122,48 @@ export default function SettingsPage() {
 
       {/* Provider List */}
       {providers.length === 0 && !showForm ? (
-        <Card className="border-dashed">
-          <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-            <Server className="mb-3 h-10 w-10 text-muted-foreground/50" />
-            <p className="text-sm font-medium text-muted-foreground">尚未配置模型供应商</p>
-            <p className="mt-1 text-xs text-muted-foreground">添加供应商后，可在翻译任务中选择模型</p>
+        <Card className="glass border-dashed">
+          <CardContent className="flex flex-col items-center justify-center py-20 text-center">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted/60">
+              <Server className="h-8 w-8 text-muted-foreground/40" />
+            </div>
+            <p className="text-base font-medium text-muted-foreground">尚未配置模型供应商</p>
+            <p className="mt-1.5 text-sm text-muted-foreground/70">添加供应商后，可在翻译任务中选择模型</p>
           </CardContent>
         </Card>
       ) : (
         <div className="space-y-3">
           {providers.map((p) => (
-            <Card key={p.id}>
-              <CardContent className="flex items-center justify-between py-4">
-                <div className="min-w-0 flex-1 space-y-1">
-                  <p className="font-medium">{p.name}</p>
-                  <p className="truncate text-sm text-muted-foreground">{p.baseUrl}</p>
-                  <p className="font-mono text-xs text-muted-foreground">
-                    {visibleKeys.has(p.id) ? p.apiKey : maskKey(p.apiKey)}
-                  </p>
+            <Card key={p.id} className="glass transition-all hover:border-primary/20 hover:shadow-md">
+              <CardContent className="flex items-center justify-between py-5">
+                <div className="flex items-center gap-4 min-w-0 flex-1">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl gradient-subtle border border-primary/10 shrink-0">
+                    <Globe className="h-5 w-5 text-primary" />
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <p className="font-semibold">{p.name}</p>
+                    <p className="truncate text-sm text-muted-foreground">{p.baseUrl}</p>
+                    <p className="font-mono text-xs text-muted-foreground/70">
+                      {visibleKeys.has(p.id) ? p.apiKey : maskKey(p.apiKey)}
+                    </p>
+                  </div>
                 </div>
-                <div className="flex gap-1">
+                <div className="flex gap-0.5 shrink-0">
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8"
+                    className="h-9 w-9 text-muted-foreground hover:text-foreground"
                     onClick={() => toggleKeyVisibility(p.id)}
                   >
                     {visibleKeys.has(p.id) ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(p)}>
+                  <Button variant="ghost" size="icon" className="h-9 w-9 text-muted-foreground hover:text-foreground" onClick={() => startEdit(p)}>
                     <Pencil className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-destructive"
+                    className="h-9 w-9 text-muted-foreground hover:text-destructive"
                     onClick={() => {
                       removeProvider(p.id);
                       toast.success("已删除");
@@ -167,4 +180,3 @@ export default function SettingsPage() {
     </div>
   );
 }
-

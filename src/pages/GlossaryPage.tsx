@@ -4,7 +4,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Download, ArrowRight } from "lucide-react";
+import { Download, ArrowRight, BookOpen } from "lucide-react";
 import { toast } from "sonner";
 
 export default function GlossaryPage() {
@@ -13,7 +13,7 @@ export default function GlossaryPage() {
 
   if (!currentTask) {
     return (
-      <div className="py-20 text-center">
+      <div className="flex flex-col items-center justify-center py-20 text-center animate-fade-in">
         <p className="text-muted-foreground">没有进行中的任务</p>
         <Button variant="link" onClick={() => navigate("/")}>返回首页</Button>
       </div>
@@ -42,50 +42,48 @@ export default function GlossaryPage() {
   };
 
   const handleConfirm = () => {
-    // Start background translation and navigate back to home
     startBackgroundTranslation(currentTask);
-    setCurrentTaskNull();
     toast.success("翻译任务已开始，可在历史记录中查看进度");
     navigate("/");
   };
 
-  // Clear current task helper
-  const setCurrentTaskNull = () => {
-    // We don't clear currentTask here — startBackgroundTranslation saved it to history
-  };
-
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 animate-fade-in">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold">术语表确认</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <div className="mb-3 flex items-center gap-2.5">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl gradient-subtle border border-primary/10">
+              <BookOpen className="h-5 w-5 text-primary" />
+            </div>
+            <h1 className="font-display text-3xl font-bold tracking-tight">术语表确认</h1>
+          </div>
+          <p className="text-muted-foreground">
             请检查并编辑术语翻译，确认后将在后台继续翻译，您可以继续创建新任务
           </p>
         </div>
-        <Button variant="outline" size="sm" onClick={downloadCSV} className="gap-2">
+        <Button variant="outline" size="sm" onClick={downloadCSV} className="gap-2 shrink-0">
           <Download className="h-4 w-4" /> 下载术语表
         </Button>
       </div>
 
-      <Card>
+      <Card className="glass overflow-hidden">
         <CardContent className="p-0">
           <Table>
             <TableHeader>
-              <TableRow className="bg-muted/50">
-                <TableHead className="w-[45%]">原文术语</TableHead>
-                <TableHead className="w-[55%]">译文（可编辑）</TableHead>
+              <TableRow className="bg-muted/40 hover:bg-muted/40">
+                <TableHead className="w-[45%] font-semibold">原文术语</TableHead>
+                <TableHead className="w-[55%] font-semibold">译文（可编辑）</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {glossary.map((entry, i) => (
-                <TableRow key={entry.id}>
+                <TableRow key={entry.id} className="group">
                   <TableCell className="font-medium font-mono text-sm">{entry.sourceTerm}</TableCell>
                   <TableCell>
                     <Input
                       value={entry.translatedTerm}
                       onChange={(e) => updateTerm(i, e.target.value)}
-                      className="h-8 border-transparent bg-transparent px-2 hover:border-input focus-visible:border-input"
+                      className="h-9 border-transparent bg-transparent px-2 transition-colors hover:border-input focus-visible:border-primary focus-visible:bg-card"
                     />
                   </TableCell>
                 </TableRow>
@@ -96,7 +94,7 @@ export default function GlossaryPage() {
       </Card>
 
       <div className="flex justify-end">
-        <Button onClick={handleConfirm} size="lg" className="gap-2">
+        <Button onClick={handleConfirm} size="lg" className="gap-2.5 h-12 px-8 text-base gradient-primary hover:opacity-90 transition-opacity border-0 shadow-glow">
           确认术语表，开始翻译 <ArrowRight className="h-4 w-4" />
         </Button>
       </div>
