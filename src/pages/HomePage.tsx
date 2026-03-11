@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
-import { Upload, Link, FileText, Play, Loader2, AlertCircle, Sparkles } from "lucide-react";
+import { Upload, Link, FileText, Loader2, AlertCircle, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 const LANGUAGES = [
@@ -134,9 +134,7 @@ export default function HomePage() {
 
   const handleStart = async () => {
     if (!targetLanguage) { toast.error("请选择目标语言"); return; }
-
     const subs = parsedSubs.length > 0 ? parsedSubs : MOCK_SUBTITLES;
-
     setProcessing(true);
 
     const stages: Array<[string, number]> = [];
@@ -196,22 +194,24 @@ export default function HomePage() {
   return (
     <div className="space-y-8 animate-fade-in">
       <div>
-        <h1 className="font-display text-3xl font-bold tracking-tight">新建翻译任务</h1>
-        <p className="mt-2 text-muted-foreground">上传素材，配置参数，开始翻译</p>
+        <h1 className="font-display text-3xl font-bold tracking-tight">
+          新建翻译任务
+        </h1>
+        <p className="mt-2 text-sm text-muted-foreground">上传素材，配置参数，开始翻译</p>
       </div>
 
       {/* Processing overlay */}
       {processing && (
-        <Card className="glass border-primary/20 animate-slide-up overflow-hidden">
+        <Card className="glass-strong border-primary/20 animate-slide-up overflow-hidden">
           <div className="absolute inset-0 gradient-subtle" />
-          <CardContent className="relative py-12 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-              <Loader2 className="h-7 w-7 animate-spin text-primary" />
+          <CardContent className="relative py-16 text-center">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10 ring-4 ring-primary/5">
+              <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
             <p className="text-lg font-semibold">{STATUS_LABELS[processingStage] || "处理中..."}</p>
-            <p className="mt-1 text-sm text-muted-foreground">请稍候，正在为您处理</p>
-            <Progress value={progress} className="mx-auto mt-6 max-w-md h-2" />
-            <p className="mt-2 text-xs text-muted-foreground font-mono">{progress}%</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">请稍候，正在为您处理</p>
+            <Progress value={progress} className="mx-auto mt-8 max-w-sm h-1.5" />
+            <p className="mt-3 text-xs text-muted-foreground font-mono tabular-nums">{progress}%</p>
           </CardContent>
         </Card>
       )}
@@ -220,64 +220,64 @@ export default function HomePage() {
         <>
           {/* Source input */}
           <Card className="glass overflow-hidden">
-            <CardContent className="pt-6">
-              <h2 className="mb-4 font-display text-lg font-semibold">素材来源</h2>
+            <CardContent className="pt-6 pb-6">
+              <h2 className="mb-5 font-display text-base font-semibold text-foreground/90">素材来源</h2>
               <Tabs value={inputTabValue} onValueChange={handleTabChange}>
-                <TabsList className="w-full bg-muted/60">
-                  <TabsTrigger value="upload" className="flex-1 gap-2">
-                    <Upload className="h-4 w-4" /> 上传视频
+                <TabsList className="w-full bg-secondary/60 p-1">
+                  <TabsTrigger value="upload" className="flex-1 gap-2 data-[state=active]:shadow-sm">
+                    <Upload className="h-3.5 w-3.5" /> 上传视频
                   </TabsTrigger>
-                  <TabsTrigger value="url" className="flex-1 gap-2">
-                    <Link className="h-4 w-4" /> 粘贴链接
+                  <TabsTrigger value="url" className="flex-1 gap-2 data-[state=active]:shadow-sm">
+                    <Link className="h-3.5 w-3.5" /> 粘贴链接
                   </TabsTrigger>
-                  <TabsTrigger value="subtitle" className="flex-1 gap-2">
-                    <FileText className="h-4 w-4" /> 上传字幕
+                  <TabsTrigger value="subtitle" className="flex-1 gap-2 data-[state=active]:shadow-sm">
+                    <FileText className="h-3.5 w-3.5" /> 上传字幕
                   </TabsTrigger>
                 </TabsList>
-                <TabsContent value="upload" className="mt-4">
+                <TabsContent value="upload" className="mt-5">
                   <div
-                    className="group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border/70 bg-muted/20 px-6 py-12 transition-all hover:border-primary/40 hover:bg-primary/5"
+                    className="group flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary/20 px-6 py-14 transition-all duration-300 hover:border-primary/30 hover:bg-primary/[0.04]"
                     onClick={() => videoRef.current?.click()}
                   >
-                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted transition-colors group-hover:bg-primary/10">
-                      <Upload className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" />
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary/60 transition-all duration-300 group-hover:bg-primary/10 group-hover:scale-105">
+                      <Upload className="h-6 w-6 text-muted-foreground transition-colors group-hover:text-primary" />
                     </div>
                     {videoFile ? (
                       <p className="text-sm font-medium text-primary">{videoFile}</p>
                     ) : (
                       <>
                         <p className="text-sm font-medium">点击上传视频文件</p>
-                        <p className="mt-1 text-xs text-muted-foreground">支持 MP4, MKV, AVI, MOV</p>
+                        <p className="mt-1.5 text-xs text-muted-foreground">支持 MP4, MKV, AVI, MOV</p>
                       </>
                     )}
                   </div>
                   <input ref={videoRef} type="file" accept="video/*" className="hidden" onChange={handleVideoUpload} />
                 </TabsContent>
-                <TabsContent value="url" className="mt-4">
+                <TabsContent value="url" className="mt-5">
                   <div className="flex gap-3">
                     <Input
                       placeholder="粘贴 YouTube / Bilibili 视频链接"
                       value={videoUrl}
                       onChange={(e) => setVideoUrl(e.target.value)}
-                      className="flex-1 h-11"
+                      className="flex-1 h-11 bg-secondary/30 border-border/60 focus-visible:border-primary/50"
                     />
-                    <Button variant="outline" onClick={handleUrlParse} className="h-11 px-5">解析</Button>
+                    <Button variant="outline" onClick={handleUrlParse} className="h-11 px-5 border-border/60">解析</Button>
                   </div>
                 </TabsContent>
-                <TabsContent value="subtitle" className="mt-4">
+                <TabsContent value="subtitle" className="mt-5">
                   <div
-                    className="group flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-border/70 bg-muted/20 px-6 py-12 transition-all hover:border-primary/40 hover:bg-primary/5"
+                    className="group flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border bg-secondary/20 px-6 py-14 transition-all duration-300 hover:border-primary/30 hover:bg-primary/[0.04]"
                     onClick={() => subtitleRef.current?.click()}
                   >
-                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-muted transition-colors group-hover:bg-primary/10">
-                      <FileText className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-primary" />
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-secondary/60 transition-all duration-300 group-hover:bg-primary/10 group-hover:scale-105">
+                      <FileText className="h-6 w-6 text-muted-foreground transition-colors group-hover:text-primary" />
                     </div>
                     {subtitleFile ? (
                       <p className="text-sm font-medium text-primary">{subtitleFile}</p>
                     ) : (
                       <>
                         <p className="text-sm font-medium">点击上传字幕文件</p>
-                        <p className="mt-1 text-xs text-muted-foreground">支持 .srt, .vtt, .txt</p>
+                        <p className="mt-1.5 text-xs text-muted-foreground">支持 .srt, .vtt, .txt</p>
                       </>
                     )}
                   </div>
@@ -289,15 +289,15 @@ export default function HomePage() {
 
           {/* Parameters */}
           <Card className="glass overflow-hidden">
-            <CardContent className="pt-6">
-              <h2 className="mb-4 font-display text-lg font-semibold">翻译参数</h2>
+            <CardContent className="pt-6 pb-6">
+              <h2 className="mb-5 font-display text-base font-semibold text-foreground/90">翻译参数</h2>
               <div className="grid gap-5 sm:grid-cols-2">
                 <div>
-                  <label className="mb-2 block text-sm font-medium">
+                  <label className="mb-2 block text-sm font-medium text-foreground/80">
                     目标语言 <span className="text-destructive">*</span>
                   </label>
                   <Select value={targetLanguage} onValueChange={setTargetLanguage}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder="选择目标语言" /></SelectTrigger>
+                    <SelectTrigger className="h-11 bg-secondary/30 border-border/60"><SelectValue placeholder="选择目标语言" /></SelectTrigger>
                     <SelectContent>
                       {LANGUAGES.map((l) => (
                         <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
@@ -306,22 +306,22 @@ export default function HomePage() {
                   </Select>
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm font-medium">
+                  <label className="mb-2 block text-sm font-medium text-foreground/80">
                     目标地区 <span className="text-xs text-muted-foreground">（选填）</span>
                   </label>
                   <Input
                     placeholder="如：台湾、东北、关西等"
                     value={targetRegion}
                     onChange={(e) => setTargetRegion(e.target.value)}
-                    className="h-11"
+                    className="h-11 bg-secondary/30 border-border/60 focus-visible:border-primary/50"
                   />
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm font-medium">
+                  <label className="mb-2 block text-sm font-medium text-foreground/80">
                     翻译模型 <span className="text-destructive">*</span>
                   </label>
                   <Select value={translationModel} onValueChange={setTranslationModel}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder="选择模型" /></SelectTrigger>
+                    <SelectTrigger className="h-11 bg-secondary/30 border-border/60"><SelectValue placeholder="选择模型" /></SelectTrigger>
                     <SelectContent>
                       {modelOptions.map((m) => (
                         <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
@@ -330,11 +330,11 @@ export default function HomePage() {
                   </Select>
                 </div>
                 <div>
-                  <label className="mb-2 block text-sm font-medium">
+                  <label className="mb-2 block text-sm font-medium text-foreground/80">
                     术语表生成模型 <span className="text-destructive">*</span>
                   </label>
                   <Select value={glossaryModel} onValueChange={setGlossaryModel}>
-                    <SelectTrigger className="h-11"><SelectValue placeholder="选择模型" /></SelectTrigger>
+                    <SelectTrigger className="h-11 bg-secondary/30 border-border/60"><SelectValue placeholder="选择模型" /></SelectTrigger>
                     <SelectContent>
                       {modelOptions.map((m) => (
                         <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
@@ -345,8 +345,8 @@ export default function HomePage() {
               </div>
 
               {providers.length === 0 && (
-                <div className="mt-5 flex items-center gap-2.5 rounded-xl bg-muted/40 px-4 py-3 text-xs text-muted-foreground">
-                  <AlertCircle className="h-4 w-4 shrink-0" />
+                <div className="mt-5 flex items-center gap-2.5 rounded-xl bg-secondary/40 border border-border/30 px-4 py-3 text-xs text-muted-foreground">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-muted-foreground/60" />
                   当前使用内置模型，可在「模型配置」中添加自有供应商
                 </div>
               )}
@@ -356,7 +356,7 @@ export default function HomePage() {
           {/* Parsed subtitle info */}
           {parsedSubs.length > 0 && (
             <div className="flex items-center gap-2.5 text-sm text-muted-foreground animate-fade-in">
-              <span className="inline-flex h-7 items-center rounded-full gradient-subtle border border-primary/10 px-3.5 text-xs font-semibold text-primary">
+              <span className="inline-flex h-7 items-center rounded-full bg-primary/10 border border-primary/20 px-3.5 text-xs font-semibold text-primary">
                 {parsedSubs.length} 条字幕
               </span>
               已解析，准备就绪
@@ -368,7 +368,7 @@ export default function HomePage() {
             size="lg"
             onClick={handleStart}
             disabled={!canStart}
-            className="gap-2.5 h-12 px-8 text-base gradient-primary hover:opacity-90 transition-opacity border-0 shadow-glow disabled:shadow-none disabled:opacity-50"
+            className="gap-2.5 h-12 px-8 text-base gradient-primary hover:opacity-90 transition-all duration-200 border-0 shadow-glow disabled:shadow-none disabled:opacity-40"
           >
             <Sparkles className="h-4 w-4" /> 开始翻译
           </Button>

@@ -35,18 +35,18 @@ export default function HistoryPage() {
     <div className="space-y-8 animate-fade-in">
       <div>
         <h1 className="font-display text-3xl font-bold tracking-tight">历史记录</h1>
-        <p className="mt-2 text-muted-foreground">查看和管理历史翻译任务</p>
+        <p className="mt-2 text-sm text-muted-foreground">查看和管理历史翻译任务</p>
       </div>
 
       {taskHistory.length === 0 ? (
-        <Card className="glass border-dashed">
+        <Card className="glass border-dashed border-border/40">
           <CardContent className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted/60">
-              <Clock className="h-8 w-8 text-muted-foreground/40" />
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-secondary/60">
+              <Clock className="h-8 w-8 text-muted-foreground/30" />
             </div>
             <p className="text-base font-medium text-muted-foreground">暂无翻译记录</p>
-            <p className="mt-1.5 text-sm text-muted-foreground/70">完成翻译任务后将自动保存到这里</p>
-            <Button variant="outline" className="mt-5 gap-2" onClick={() => navigate("/")}>
+            <p className="mt-1.5 text-sm text-muted-foreground/60">完成翻译任务后将自动保存到这里</p>
+            <Button variant="outline" className="mt-5 gap-2 border-border/60" onClick={() => navigate("/")}>
               新建任务
             </Button>
           </CardContent>
@@ -64,49 +64,58 @@ export default function HistoryPage() {
             return (
               <Card
                 key={task.id}
-                className={`glass transition-all ${task.status === "completed" || task.status === "glossary_review" ? "cursor-pointer hover:border-primary/30 hover:shadow-md" : ""}`}
+                className={`glass transition-all duration-200 ${
+                  task.status === "completed" || task.status === "glossary_review"
+                    ? "cursor-pointer hover:border-primary/20 hover:shadow-md"
+                    : ""
+                } ${isTranslating ? "border-primary/10" : ""}`}
                 onClick={() => openTask(task)}
               >
                 <CardContent className="py-5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-4">
-                      <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${
-                        task.status === "completed" ? "bg-success/10" : 
-                        isTranslating ? "gradient-subtle" : "bg-muted/60"
+                      <div className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors ${
+                        task.status === "completed"
+                          ? "bg-success/10"
+                          : isTranslating
+                          ? "bg-primary/10"
+                          : "bg-secondary/60"
                       }`}>
                         {isTranslating ? (
                           <Loader2 className="h-5 w-5 animate-spin text-primary" />
                         ) : task.status === "completed" ? (
                           <CheckCircle2 className="h-5 w-5 text-success" />
                         ) : (
-                          <FileText className="h-5 w-5 text-muted-foreground" />
+                          <FileText className="h-5 w-5 text-muted-foreground/60" />
                         )}
                       </div>
                       <div>
                         <p className="font-medium">{task.sourceFileName}</p>
-                        <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                          <Badge variant="outline" className="h-5 text-[10px] font-normal">{langLabels[task.targetLanguage] || task.targetLanguage}</Badge>
+                        <div className="mt-1.5 flex items-center gap-2 text-xs text-muted-foreground">
+                          <Badge variant="outline" className="h-5 text-[10px] font-normal border-border/40">
+                            {langLabels[task.targetLanguage] || task.targetLanguage}
+                          </Badge>
                           <span>{task.subtitles.length} 条字幕</span>
-                          <span className="text-border">·</span>
+                          <span className="text-border/60">·</span>
                           <span>{task.createdAt.toLocaleDateString()}</span>
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-3">
-                      <Badge variant={config.variant} className="gap-1">
+                      <Badge variant={config.variant} className={`gap-1.5 ${isTranslating ? "animate-pulse-soft" : ""}`}>
                         {isTranslating && <StatusIcon className="h-3 w-3 animate-spin" />}
                         {isTranslating
                           ? `${task.completedSegments}/${task.totalSegments}`
                           : config.label}
                       </Badge>
                       {(task.status === "completed" || task.status === "glossary_review") && (
-                        <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                        <ArrowRight className="h-4 w-4 text-muted-foreground/40" />
                       )}
                     </div>
                   </div>
                   {isTranslating && (
-                    <div className="mt-4 pl-15">
-                      <Progress value={progressPercent} className="h-1.5" />
+                    <div className="mt-4 ml-[60px]">
+                      <Progress value={progressPercent} className="h-1" />
                     </div>
                   )}
                 </CardContent>
