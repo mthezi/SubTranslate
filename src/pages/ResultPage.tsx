@@ -45,7 +45,6 @@ export default function ResultPage() {
 
   const exportSubtitles = () => {
     let content = "";
-
     if (exportFormat === "srt") {
       content = subtitles
         .map((s) => `${s.index}\n${formatTime(s.startTime, "srt")} --> ${formatTime(s.endTime, "srt")}\n${s.translatedText}\n`)
@@ -57,7 +56,6 @@ export default function ResultPage() {
     } else {
       content = subtitles.map((s) => s.translatedText).join("\n");
     }
-
     const blob = new Blob(["\uFEFF" + content], { type: "text/plain;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -114,43 +112,45 @@ export default function ResultPage() {
         </div>
       </div>
 
-      {/* Left-right comparison */}
+      {/* Row-by-row comparison table */}
       <Card>
         <CardContent className="p-0">
-          {/* Header row */}
-          <div className="grid grid-cols-2 border-b bg-muted/50 text-sm font-medium text-muted-foreground">
+          {/* Header */}
+          <div className="grid grid-cols-[40px_1fr_1fr] border-b bg-muted/50 text-sm font-medium text-muted-foreground">
+            <div className="border-r px-2 py-3 text-center">#</div>
             <div className="border-r px-4 py-3">原文</div>
             <div className="px-4 py-3">译文（可编辑）</div>
           </div>
-          {/* Subtitle rows */}
+          {/* Rows: one source line = one translated line */}
           <div className="divide-y">
             {subtitles.map((sub, i) => (
-              <div key={sub.id} className="group grid grid-cols-2">
-                {/* Left: source */}
-                <div className="border-r px-4 py-3">
-                  <div className="mb-1 font-mono text-[11px] text-muted-foreground">
-                    {sub.startTime} → {sub.endTime}
-                  </div>
-                  <p className="text-sm leading-relaxed">{sub.sourceText}</p>
+              <div key={sub.id} className="group grid grid-cols-[40px_1fr_1fr] items-center">
+                {/* Index */}
+                <div className="flex h-full items-center justify-center border-r text-xs text-muted-foreground font-mono">
+                  {sub.index}
                 </div>
-                {/* Right: translation */}
-                <div className="relative px-4 py-3">
-                  <div className="mb-1 flex items-center justify-between">
-                    <span className="font-mono text-[11px] text-muted-foreground">#{sub.index}</span>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-6 w-6 opacity-0 transition-opacity group-hover:opacity-100"
-                      onClick={() => handleRetry(i)}
-                    >
-                      <RefreshCw className="h-3 w-3" />
-                    </Button>
-                  </div>
+                {/* Source */}
+                <div className="border-r px-4 py-2.5">
+                  <p className="text-sm leading-relaxed">{sub.sourceText}</p>
+                  <p className="mt-0.5 font-mono text-[10px] text-muted-foreground/60">
+                    {sub.startTime} → {sub.endTime}
+                  </p>
+                </div>
+                {/* Translation */}
+                <div className="flex items-center gap-1 px-3 py-2.5">
                   <Input
                     value={sub.translatedText}
                     onChange={(e) => updateTranslation(i, e.target.value)}
-                    className="h-auto min-h-[32px] border-transparent bg-transparent px-1 text-sm leading-relaxed hover:border-input focus-visible:border-input"
+                    className="h-auto flex-1 min-h-[32px] border-transparent bg-transparent px-1 text-sm leading-relaxed hover:border-input focus-visible:border-input"
                   />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                    onClick={() => handleRetry(i)}
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                  </Button>
                 </div>
               </div>
             ))}

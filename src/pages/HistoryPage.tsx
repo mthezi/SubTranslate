@@ -3,7 +3,8 @@ import { useApp } from "@/context/AppContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { FileText, Clock, ArrowRight } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { FileText, Clock, ArrowRight, Loader2 } from "lucide-react";
 
 export default function HistoryPage() {
   const { taskHistory, setCurrentTask } = useApp();
@@ -35,6 +36,7 @@ export default function HistoryPage() {
     } else if (task.status === "glossary_review") {
       navigate(`/task/${task.id}/glossary`);
     }
+    // translating tasks: clicking shows nothing actionable yet, but user can see progress
   };
 
   return (
@@ -57,37 +59,57 @@ export default function HistoryPage() {
         </Card>
       ) : (
         <div className="space-y-3">
-          {taskHistory.map((task) => (
-            <Card
-              key={task.id}
-              className="cursor-pointer transition-colors hover:bg-muted/30"
-              onClick={() => openTask(task)}
-            >
-              <CardContent className="flex items-center justify-between py-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
-                    <FileText className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                  <div>
-                    <p className="font-medium">{task.sourceFileName}</p>
-                    <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                      <span>{langLabels[task.targetLanguage] || task.targetLanguage}</span>
-                      <span>·</span>
-                      <span>{task.subtitles.length} 条字幕</span>
-                      <span>·</span>
-                      <span>{task.createdAt.toLocaleDateString()}</span>
+          {taskHistory.map((task) => {
+            const isTranslating = task.status === "translating";
+            const progressPercent = task.totalSegments > 0
+              ? Math.round((task.completedSegments / task.totalSegments) * 100)
+              : 0;
+
+            return (
+              <Card
+                key={task.id}
+                className={`transition-colors ${task.status === "completed" || task.status === "glossary_review" ? "cursor-pointer hover:bg-muted/30" : ""}`}
+                onClick={() => openTask(task)}
+              >
+                <CardContent className="py-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+                        {isTranslating ? (
+                          <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                        ) : (
+                          <FileText className="h-5 w-5 text-muted-foreground" />
+                        )}
+                      </div>
+                      <div>
+                        <p className="font-medium">{task.sourceFileName}</p>
+                        <div className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+                          <span>{langLabels[task.targetLanguage] || task.targetLanguage}</span>
+                          <span>·</span>
+                          <span>{task.subtitles.length} 条字幕</span>
+                          <span>·</span>
+                          <span>{task.createdAt.toLocaleDateString()}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Badge variant={statusVariants[task.status] || "secondary"}>
+                        {isTranslating
+                          ? `翻译中 ${task.completedSegments}/${task.totalSegments}`
+                          : statusLabels[task.status] || task.status}
+                      </Badge>
+                      {(task.status === "completed" || task.status === "glossary_review") && (
+                        <ArrowRight className="h-4 w-4 text-muted-foreground" />
+                      )}
                     </div>
                   </div>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Badge variant={statusVariants[task.status] || "secondary"}>
-                    {statusLabels[task.status] || task.status}
-                  </Badge>
-                  <ArrowRight className="h-4 w-4 text-muted-foreground" />
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+                  {isTranslating && (
+                    <Progress value={progressPercent} className="mt-3" />
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       )}
     </div>
