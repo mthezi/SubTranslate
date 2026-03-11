@@ -79,7 +79,7 @@ export default function ResultPage() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/")} className="shrink-0 rounded-xl">
+          <Button variant="ghost" size="icon" onClick={() => navigate("/")} className="shrink-0 rounded-xl hover:bg-secondary/60 transition-colors">
             <ChevronLeft className="h-5 w-5" />
           </Button>
           <div>
@@ -88,16 +88,16 @@ export default function ResultPage() {
               <CheckCircle2 className="h-5 w-5 text-success" />
             </div>
             <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{currentTask.sourceFileName}</span>
+              <span className="font-medium text-foreground/80">{currentTask.sourceFileName}</span>
               <Badge variant="secondary" className="font-normal">{langLabel}</Badge>
-              {currentTask.targetRegion && <Badge variant="outline" className="font-normal">{currentTask.targetRegion}</Badge>}
-              <Badge className="bg-primary/10 text-primary border-primary/20 font-normal">{subtitles.length} 条</Badge>
+              {currentTask.targetRegion && <Badge variant="outline" className="font-normal border-border/40">{currentTask.targetRegion}</Badge>}
+              <Badge className="bg-primary/10 text-primary border-primary/15 font-normal">{subtitles.length} 条</Badge>
             </div>
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Select value={exportFormat} onValueChange={(v) => setExportFormat(v as ExportFormat)}>
-            <SelectTrigger className="w-24 h-10">
+            <SelectTrigger className="w-24 h-10 bg-secondary/30 border-border/60">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -106,10 +106,10 @@ export default function ResultPage() {
               <SelectItem value="txt">.txt</SelectItem>
             </SelectContent>
           </Select>
-          <Button onClick={exportSubtitles} className="gap-2 gradient-primary hover:opacity-90 transition-opacity border-0">
+          <Button onClick={exportSubtitles} className="gap-2 gradient-primary hover:opacity-90 transition-all duration-200 border-0 shadow-glow-sm">
             <Download className="h-4 w-4" /> 导出字幕
           </Button>
-          <Button variant="outline" onClick={handleSaveAndExit}>
+          <Button variant="outline" onClick={handleSaveAndExit} className="border-border/60">
             保存并退出
           </Button>
         </div>
@@ -119,37 +119,37 @@ export default function ResultPage() {
       <Card className="glass overflow-hidden">
         <CardContent className="p-0">
           {/* Header */}
-          <div className="grid grid-cols-[48px_1fr_1fr] border-b bg-muted/40 text-sm font-semibold text-muted-foreground">
-            <div className="border-r border-border/60 px-2 py-3 text-center">#</div>
-            <div className="border-r border-border/60 px-4 py-3">原文</div>
+          <div className="grid grid-cols-[48px_1fr_1fr] border-b border-border/40 bg-secondary/30 text-sm font-semibold text-muted-foreground">
+            <div className="border-r border-border/30 px-2 py-3 text-center">#</div>
+            <div className="border-r border-border/30 px-4 py-3">原文</div>
             <div className="px-4 py-3">译文（可编辑）</div>
           </div>
           {/* Rows */}
-          <div className="divide-y divide-border/60">
+          <div className="divide-y divide-border/30">
             {subtitles.map((sub, i) => (
-              <div key={sub.id} className="group grid grid-cols-[48px_1fr_1fr] items-center transition-colors hover:bg-muted/20">
+              <div key={sub.id} className="group grid grid-cols-[48px_1fr_1fr] items-center transition-colors duration-150 hover:bg-secondary/15">
                 {/* Index */}
-                <div className="flex h-full items-center justify-center border-r border-border/60 text-xs text-muted-foreground/60 font-mono">
+                <div className="flex h-full items-center justify-center border-r border-border/30 text-xs text-muted-foreground/40 font-mono tabular-nums">
                   {sub.index}
                 </div>
                 {/* Source */}
-                <div className="border-r border-border/60 px-4 py-3">
-                  <p className="text-sm leading-relaxed">{sub.sourceText}</p>
-                  <p className="mt-1 font-mono text-[10px] text-muted-foreground/50">
+                <div className="border-r border-border/30 px-4 py-3.5">
+                  <p className="text-sm leading-relaxed text-foreground/85">{sub.sourceText}</p>
+                  <p className="mt-1 font-mono text-[10px] text-muted-foreground/40">
                     {sub.startTime} → {sub.endTime}
                   </p>
                 </div>
                 {/* Translation */}
-                <div className="flex items-center gap-1.5 px-3 py-3">
+                <div className="flex items-center gap-1.5 px-3 py-3.5">
                   <Input
                     value={sub.translatedText}
                     onChange={(e) => updateTranslation(i, e.target.value)}
-                    className="h-auto flex-1 min-h-[32px] border-transparent bg-transparent px-2 text-sm leading-relaxed transition-colors hover:border-input focus-visible:border-primary focus-visible:bg-card"
+                    className="h-auto flex-1 min-h-[32px] border-transparent bg-transparent px-2 text-sm leading-relaxed transition-colors hover:border-border/40 focus-visible:border-primary/50 focus-visible:bg-card"
                   />
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-7 w-7 shrink-0 opacity-0 transition-all group-hover:opacity-100 text-muted-foreground hover:text-primary"
+                    className="h-7 w-7 shrink-0 opacity-0 transition-all duration-200 group-hover:opacity-100 text-muted-foreground hover:text-primary"
                     onClick={() => handleRetry(i)}
                   >
                     <RefreshCw className="h-3.5 w-3.5" />

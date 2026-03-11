@@ -17,22 +17,23 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background">
-      {/* Decorative gradient blobs */}
+      {/* Ambient background mesh */}
+      <div className="pointer-events-none fixed inset-0 gradient-mesh" />
       <div className="pointer-events-none fixed inset-0 overflow-hidden">
-        <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-primary/5 blur-3xl" />
-        <div className="absolute top-1/2 -left-48 h-80 w-80 rounded-full bg-accent/5 blur-3xl" />
+        <div className="absolute -top-40 -right-40 h-[500px] w-[500px] rounded-full bg-primary/[0.03] blur-[100px] animate-float" />
+        <div className="absolute top-1/2 -left-40 h-[400px] w-[400px] rounded-full bg-accent/[0.03] blur-[100px] animate-float" style={{ animationDelay: '3s' }} />
       </div>
 
-      <header className="sticky top-0 z-20 border-b border-border/60 bg-card/60 backdrop-blur-xl">
+      <header className="sticky top-0 z-20 border-b border-border/40 bg-background/70 backdrop-blur-2xl">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-primary shadow-glow transition-transform group-hover:scale-105">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg gradient-primary shadow-glow-sm transition-all duration-300 group-hover:scale-110 group-hover:shadow-glow">
               <Languages className="h-4 w-4 text-primary-foreground" />
             </div>
             <span className="font-display text-lg font-bold tracking-tight">SubTranslate</span>
           </Link>
 
-          <nav className="flex items-center gap-0.5">
+          <nav className="flex items-center gap-1">
             {NAV_ITEMS.map(({ path, label, icon: Icon }) => {
               const active = location.pathname === path;
               return (
@@ -41,7 +42,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                   variant={active ? "secondary" : "ghost"}
                   size="sm"
                   onClick={() => navigate(path)}
-                  className={`gap-1.5 text-sm transition-all ${active ? "shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                  className={`gap-1.5 text-sm transition-all duration-200 ${
+                    active
+                      ? "bg-secondary/80 shadow-sm text-foreground"
+                      : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                  }`}
                 >
                   <Icon className="h-4 w-4" />
                   <span className="hidden sm:inline">{label}</span>
@@ -49,13 +54,18 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
               );
             })}
             {user && (
-              <div className="ml-2 flex items-center gap-2 border-l border-border/60 pl-3">
-                <Avatar className="h-7 w-7 ring-2 ring-primary/10">
+              <div className="ml-2 flex items-center gap-2 border-l border-border/40 pl-3">
+                <Avatar className="h-7 w-7 ring-2 ring-primary/20">
                   <AvatarFallback className="gradient-primary text-xs font-semibold text-primary-foreground">
                     {user.name[0]}
                   </AvatarFallback>
                 </Avatar>
-                <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" onClick={logout}>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-8 w-8 text-muted-foreground hover:text-foreground transition-colors"
+                  onClick={logout}
+                >
                   <LogOut className="h-4 w-4" />
                 </Button>
               </div>
