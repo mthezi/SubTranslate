@@ -3,7 +3,7 @@ import { useApp, type ModelProvider } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Plus, Trash2, Eye, EyeOff, Server } from "lucide-react";
+import { Plus, Trash2, Eye, EyeOff, Server, Pencil } from "lucide-react";
 import { toast } from "sonner";
 
 export default function SettingsPage() {
