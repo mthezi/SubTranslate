@@ -145,7 +145,7 @@ export default function SettingsPage() {
                     {visibleKeys.has(p.id) ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </Button>
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => startEdit(p)}>
-                    <Settings className="h-4 w-4" />
+                    <Pencil className="h-4 w-4" />
                   </Button>
                   <Button
                     variant="ghost"
