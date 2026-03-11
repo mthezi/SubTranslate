@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useRef, type ReactNode } from "react";
+import { toast } from "sonner";
 
 // ===== Data Types =====
 
@@ -63,6 +64,20 @@ export interface User {
   avatar: string;
 }
 
+// ===== Mock translations =====
+const MOCK_TRANSLATIONS: Record<string, string> = {
+  "Welcome to this tutorial on machine learning.": "欢迎来到这个机器学习教程。",
+  "Today we'll cover the basics of neural networks.": "今天我们将介绍神经网络的基础知识。",
+  "First, let's understand what a perceptron is.": "首先，让我们了解什么是感知机。",
+  "A perceptron takes multiple inputs and produces a single output.": "感知机接收多个输入并产生一个输出。",
+  "Each input is multiplied by a weight.": "每个输入都会乘以一个权重。",
+  "The weighted sum is then passed through an activation function.": "加权总和随后通过激活函数进行处理。",
+  "Common activation functions include ReLU and sigmoid.": "常见的激活函数包括 ReLU 和 Sigmoid。",
+  "Multiple perceptrons form a layer in a neural network.": "多个感知机构成神经网络中的一层。",
+  "Deep learning uses networks with many hidden layers.": "深度学习使用具有多个隐藏层的网络。",
+  "Training involves adjusting weights using backpropagation.": "训练过程涉及使用反向传播来调整权重。",
+};
+
 // ===== Context =====
 
 interface AppState {
@@ -78,6 +93,8 @@ interface AppState {
   updateCurrentTask: (partial: Partial<TranslationTask>) => void;
   taskHistory: TranslationTask[];
   addToHistory: (t: TranslationTask) => void;
+  updateHistoryTask: (id: string, partial: Partial<TranslationTask>) => void;
+  startBackgroundTranslation: (task: TranslationTask) => void;
 }
 
 const AppContext = createContext<AppState | null>(null);
@@ -93,6 +110,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [providers, setProviders] = useState<ModelProvider[]>([]);
   const [currentTask, setCurrentTask] = useState<TranslationTask | null>(null);
   const [taskHistory, setTaskHistory] = useState<TranslationTask[]>([]);
+  const activeTranslations = useRef<Set<string>>(new Set());
 
   const login = useCallback(() => {
     setUser({
@@ -122,8 +140,81 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addToHistory = useCallback((t: TranslationTask) => {
-    setTaskHistory((prev) => [t, ...prev]);
+    setTaskHistory((prev) => {
+      const exists = prev.find((p) => p.id === t.id);
+      if (exists) {
+        return prev.map((p) => (p.id === t.id ? t : p));
+      }
+      return [t, ...prev];
+    });
   }, []);
+
+  const updateHistoryTask = useCallback((id: string, partial: Partial<TranslationTask>) => {
+    setTaskHistory((prev) =>
+      prev.map((t) => (t.id === id ? { ...t, ...partial } : t))
+    );
+    // Also update currentTask if it matches
+    setCurrentTask((prev) => (prev && prev.id === id ? { ...prev, ...partial } : prev));
+  }, []);
+
+  const startBackgroundTranslation = useCallback((task: TranslationTask) => {
+    if (activeTranslations.current.has(task.id)) return;
+    activeTranslations.current.add(task.id);
+
+    // Save to history immediately with "translating" status
+    const translatingTask = { ...task, status: "translating" as TaskStatus, completedSegments: 0 };
+    addToHistory(translatingTask);
+
+    // Run translation in background
+    const runTranslation = async () => {
+      const total = task.totalSegments;
+      const subtitles = [...task.subtitles];
+
+      for (let i = 0; i < total; i++) {
+        await new Promise((r) => setTimeout(r, 800 + Math.random() * 600));
+
+        // Translate a batch of subtitles for this segment
+        const batchSize = Math.ceil(subtitles.length / total);
+        const start = i * batchSize;
+        const end = Math.min(start + batchSize, subtitles.length);
+        for (let j = start; j < end; j++) {
+          subtitles[j] = {
+            ...subtitles[j],
+            translatedText: MOCK_TRANSLATIONS[subtitles[j].sourceText] || `[翻译] ${subtitles[j].sourceText}`,
+          };
+        }
+
+        updateHistoryTask(task.id, {
+          completedSegments: i + 1,
+          subtitles: [...subtitles],
+        });
+      }
+
+      // Mark completed
+      updateHistoryTask(task.id, {
+        status: "completed",
+        completedSegments: total,
+        subtitles: [...subtitles],
+      });
+
+      activeTranslations.current.delete(task.id);
+      toast.success(`「${task.sourceFileName}」翻译完成！`, {
+        action: {
+          label: "查看结果",
+          onClick: () => {
+            // Set as current task so result page can show it
+            setCurrentTask((prev) => {
+              // Find the latest version from history
+              return prev;
+            });
+          },
+        },
+        duration: 8000,
+      });
+    };
+
+    runTranslation();
+  }, [addToHistory, updateHistoryTask]);
 
   return (
     <AppContext.Provider
@@ -140,6 +231,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         updateCurrentTask,
         taskHistory,
         addToHistory,
+        updateHistoryTask,
+        startBackgroundTranslation,
       }}
     >
       {children}
