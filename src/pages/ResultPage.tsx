@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
-import { Download, RefreshCw, ChevronLeft } from "lucide-react";
+import { Download, RefreshCw, ChevronLeft, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 type ExportFormat = "srt" | "vtt" | "txt";
@@ -23,7 +23,7 @@ export default function ResultPage() {
 
   if (!currentTask || currentTask.subtitles.length === 0) {
     return (
-      <div className="py-20 text-center">
+      <div className="flex flex-col items-center justify-center py-20 text-center animate-fade-in">
         <p className="text-muted-foreground">没有翻译结果</p>
         <Button variant="link" onClick={() => navigate("/")}>返回首页</Button>
       </div>
@@ -75,26 +75,29 @@ export default function ResultPage() {
   const langLabel = { "zh-CN": "简体中文", "zh-TW": "繁體中文", en: "English", ja: "日本語", ko: "한국어", es: "Español", fr: "Français", de: "Deutsch" }[currentTask.targetLanguage] || currentTask.targetLanguage;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 animate-fade-in">
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
-          <Button variant="ghost" size="icon" onClick={() => navigate("/")}>
+          <Button variant="ghost" size="icon" onClick={() => navigate("/")} className="shrink-0 rounded-xl">
             <ChevronLeft className="h-5 w-5" />
           </Button>
           <div>
-            <h1 className="font-display text-2xl font-bold">翻译结果</h1>
-            <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
-              <span>{currentTask.sourceFileName}</span>
-              <Badge variant="secondary">{langLabel}</Badge>
-              {currentTask.targetRegion && <Badge variant="outline">{currentTask.targetRegion}</Badge>}
-              <Badge className="bg-accent text-accent-foreground">{subtitles.length} 条</Badge>
+            <div className="flex items-center gap-2">
+              <h1 className="font-display text-2xl font-bold tracking-tight">翻译结果</h1>
+              <CheckCircle2 className="h-5 w-5 text-success" />
+            </div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">{currentTask.sourceFileName}</span>
+              <Badge variant="secondary" className="font-normal">{langLabel}</Badge>
+              {currentTask.targetRegion && <Badge variant="outline" className="font-normal">{currentTask.targetRegion}</Badge>}
+              <Badge className="bg-primary/10 text-primary border-primary/20 font-normal">{subtitles.length} 条</Badge>
             </div>
           </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <Select value={exportFormat} onValueChange={(v) => setExportFormat(v as ExportFormat)}>
-            <SelectTrigger className="w-24">
+            <SelectTrigger className="w-24 h-10">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -103,7 +106,7 @@ export default function ResultPage() {
               <SelectItem value="txt">.txt</SelectItem>
             </SelectContent>
           </Select>
-          <Button onClick={exportSubtitles} className="gap-2">
+          <Button onClick={exportSubtitles} className="gap-2 gradient-primary hover:opacity-90 transition-opacity border-0">
             <Download className="h-4 w-4" /> 导出字幕
           </Button>
           <Button variant="outline" onClick={handleSaveAndExit}>
@@ -113,43 +116,43 @@ export default function ResultPage() {
       </div>
 
       {/* Row-by-row comparison table */}
-      <Card>
+      <Card className="glass overflow-hidden">
         <CardContent className="p-0">
           {/* Header */}
-          <div className="grid grid-cols-[40px_1fr_1fr] border-b bg-muted/50 text-sm font-medium text-muted-foreground">
-            <div className="border-r px-2 py-3 text-center">#</div>
-            <div className="border-r px-4 py-3">原文</div>
+          <div className="grid grid-cols-[48px_1fr_1fr] border-b bg-muted/40 text-sm font-semibold text-muted-foreground">
+            <div className="border-r border-border/60 px-2 py-3 text-center">#</div>
+            <div className="border-r border-border/60 px-4 py-3">原文</div>
             <div className="px-4 py-3">译文（可编辑）</div>
           </div>
-          {/* Rows: one source line = one translated line */}
-          <div className="divide-y">
+          {/* Rows */}
+          <div className="divide-y divide-border/60">
             {subtitles.map((sub, i) => (
-              <div key={sub.id} className="group grid grid-cols-[40px_1fr_1fr] items-center">
+              <div key={sub.id} className="group grid grid-cols-[48px_1fr_1fr] items-center transition-colors hover:bg-muted/20">
                 {/* Index */}
-                <div className="flex h-full items-center justify-center border-r text-xs text-muted-foreground font-mono">
+                <div className="flex h-full items-center justify-center border-r border-border/60 text-xs text-muted-foreground/60 font-mono">
                   {sub.index}
                 </div>
                 {/* Source */}
-                <div className="border-r px-4 py-2.5">
+                <div className="border-r border-border/60 px-4 py-3">
                   <p className="text-sm leading-relaxed">{sub.sourceText}</p>
-                  <p className="mt-0.5 font-mono text-[10px] text-muted-foreground/60">
+                  <p className="mt-1 font-mono text-[10px] text-muted-foreground/50">
                     {sub.startTime} → {sub.endTime}
                   </p>
                 </div>
                 {/* Translation */}
-                <div className="flex items-center gap-1 px-3 py-2.5">
+                <div className="flex items-center gap-1.5 px-3 py-3">
                   <Input
                     value={sub.translatedText}
                     onChange={(e) => updateTranslation(i, e.target.value)}
-                    className="h-auto flex-1 min-h-[32px] border-transparent bg-transparent px-1 text-sm leading-relaxed hover:border-input focus-visible:border-input"
+                    className="h-auto flex-1 min-h-[32px] border-transparent bg-transparent px-2 text-sm leading-relaxed transition-colors hover:border-input focus-visible:border-primary focus-visible:bg-card"
                   />
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+                    className="h-7 w-7 shrink-0 opacity-0 transition-all group-hover:opacity-100 text-muted-foreground hover:text-primary"
                     onClick={() => handleRetry(i)}
                   >
-                    <RefreshCw className="h-3 w-3" />
+                    <RefreshCw className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </div>
