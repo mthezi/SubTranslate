@@ -1,0 +1,215 @@
+{
+  "version": "1.0.0",
+  "lastScanned": 1773323144946,
+  "projectRoot": "C:\\Users\\11274\\SubTranslate",
+  "techStack": {
+    "languages": [
+      {
+        "name": "JavaScript/TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "package.json"
+        ]
+      },
+      {
+        "name": "TypeScript",
+        "version": null,
+        "confidence": "high",
+        "markers": [
+          "tsconfig.json"
+        ]
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "react",
+        "version": "18.3.1",
+        "category": "frontend"
+      },
+      {
+        "name": "react-dom",
+        "version": "18.3.1",
+        "category": "frontend"
+      },
+      {
+        "name": "@playwright/test",
+        "version": "1.57.0",
+        "category": "testing"
+      },
+      {
+        "name": "vite",
+        "version": "5.4.19",
+        "category": "build"
+      },
+      {
+        "name": "vitest",
+        "version": "3.2.4",
+        "category": "testing"
+      }
+    ],
+    "packageManager": "npm",
+    "runtime": null
+  },
+  "build": {
+    "buildCommand": "bun build",
+    "testCommand": "bun test",
+    "lintCommand": "bun lint",
+    "devCommand": "bun dev",
+    "scripts": {
+      "dev": "vite",
+      "build": "vite build",
+      "build:dev": "vite build --mode development",
+      "lint": "eslint .",
+      "preview": "vite preview",
+      "test": "vitest run",
+      "test:watch": "vitest"
+    }
+  },
+  "conventions": {
+    "namingStyle": null,
+    "importStyle": null,
+    "testPattern": null,
+    "fileOrganization": "type-based"
+  },
+  "structure": {
+    "isMonorepo": false,
+    "workspaces": [],
+    "mainDirectories": [
+      "public",
+      "src"
+    ],
+    "gitBranches": {
+      "defaultBranch": "main",
+      "branchingStrategy": null
+    }
+  },
+  "customNotes": [],
+  "directoryMap": {
+    "backend": {
+      "path": "backend",
+      "purpose": null,
+      "fileCount": 6,
+      "lastAccessed": 1773323144908,
+      "keyFiles": [
+        "alembic.ini",
+        "README.md",
+        "requirements.txt"
+      ]
+    },
+    "public": {
+      "path": "public",
+      "purpose": "Public files",
+      "fileCount": 3,
+      "lastAccessed": 1773323144909,
+      "keyFiles": [
+        "favicon.ico",
+        "placeholder.svg",
+        "robots.txt"
+      ]
+    },
+    "src": {
+      "path": "src",
+      "purpose": "Source code",
+      "fileCount": 5,
+      "lastAccessed": 1773323144919,
+      "keyFiles": [
+        "App.css",
+        "App.tsx",
+        "index.css",
+        "main.tsx",
+        "vite-env.d.ts"
+      ]
+    },
+    "backend\\app": {
+      "path": "backend\\app",
+      "purpose": "Application code",
+      "fileCount": 4,
+      "lastAccessed": 1773323144920,
+      "keyFiles": [
+        "config.py",
+        "database.py",
+        "main.py"
+      ]
+    },
+    "src\\components": {
+      "path": "src\\components",
+      "purpose": "UI components",
+      "fileCount": 2,
+      "lastAccessed": 1773323144920,
+      "keyFiles": [
+        "AppLayout.tsx",
+        "NavLink.tsx"
+      ]
+    },
+    "src\\lib": {
+      "path": "src\\lib",
+      "purpose": "Library code",
+      "fileCount": 1,
+      "lastAccessed": 1773323144921,
+      "keyFiles": [
+        "utils.ts"
+      ]
+    },
+    "src\\pages": {
+      "path": "src\\pages",
+      "purpose": "Page components",
+      "fileCount": 7,
+      "lastAccessed": 1773323144921,
+      "keyFiles": [
+        "GlossaryPage.tsx",
+        "HistoryPage.tsx",
+        "HomePage.tsx"
+      ]
+    },
+    "src\\services": {
+      "path": "src\\services",
+      "purpose": "Business logic services",
+      "fileCount": 2,
+      "lastAccessed": 1773323144923,
+      "keyFiles": [
+        "api.ts",
+        "types.ts"
+      ]
+    }
+  },
+  "hotPaths": [
+    {
+      "path": "backend\\app\\main.py",
+      "accessCount": 3,
+      "lastAccessed": 1773323770791,
+      "type": "file"
+    },
+    {
+      "path": "backend\\requirements.txt",
+      "accessCount": 1,
+      "lastAccessed": 1773323317596,
+      "type": "file"
+    },
+    {
+      "path": "backend\\pyproject.toml",
+      "accessCount": 1,
+      "lastAccessed": 1773323353620,
+      "type": "file"
+    },
+    {
+      "path": "backend\\app\\api\\__init__.py",
+      "accessCount": 1,
+      "lastAccessed": 1773323732790,
+      "type": "file"
+    },
+    {
+      "path": "backend\\app\\api\\providers.py",
+      "accessCount": 1,
+      "lastAccessed": 1773323732851,
+      "type": "file"
+    },
+    {
+      "path": "src\\services\\api.ts",
+      "accessCount": 1,
+      "lastAccessed": 1773323757102,
+      "type": "file"
+    }
+  ],
+  "userDirectives": []
+}

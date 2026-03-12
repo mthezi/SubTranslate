@@ -15,13 +15,12 @@ app = FastAPI(
     description="Backend API for subtitle translation tool",
     version="1.0.0",
     debug=settings.DEBUG,
-    redirect_slashes=False,
 )
 
 # Configure CORS
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # Frontend development server
+    allow_origins=["http://localhost:5173", "http://localhost:8080"],  # Frontend development server
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
