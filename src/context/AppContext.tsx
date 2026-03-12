@@ -1,5 +1,10 @@
-import { createContext, useContext, useState, useCallback, useRef, type ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, useRef, useEffect, type ReactNode } from "react";
 import { toast } from "sonner";
+import { providersApi, tasksApi, ApiError } from "@/services/api";
+import type {
+  ModelProvider as ApiProvider,
+  TranslationTask as ApiTask,
+} from "@/services/types";
 
 // ===== Data Types =====
 
@@ -56,12 +61,10 @@ export interface TranslationTask {
   createdAt: Date;
 }
 
-// ===== Mock user =====
+// ===== Local user =====
 export interface User {
   id: string;
   name: string;
-  email: string;
-  avatar: string;
 }
 
 // ===== Mock translations =====
@@ -78,21 +81,50 @@ const MOCK_TRANSLATIONS: Record<string, string> = {
   "Training involves adjusting weights using backpropagation.": "训练过程涉及使用反向传播来调整权重。",
 };
 
+// ===== Conversion helpers =====
+
+function apiProviderToFrontend(p: ApiProvider): ModelProvider {
+  return {
+    id: p.id,
+    name: p.name,
+    baseUrl: p.base_url,
+    apiKey: "••••••",
+    models: p.models_cache || [],
+  };
+}
+
+function apiTaskToFrontend(t: ApiTask): TranslationTask {
+  return {
+    id: t.id,
+    status: t.status as TaskStatus,
+    inputType: t.input_type as InputType,
+    sourceFileName: t.source_file_name,
+    videoUrl: t.video_url,
+    targetLanguage: t.target_language,
+    targetRegion: t.target_region,
+    translationModelId: t.translation_model_id || "",
+    glossaryModelId: t.glossary_model_id || "",
+    totalSegments: t.total_segments,
+    completedSegments: t.completed_segments,
+    glossary: [],
+    subtitles: [],
+    createdAt: new Date(t.created_at),
+  };
+}
+
 // ===== Context =====
 
 interface AppState {
-  user: User | null;
-  login: () => void;
-  logout: () => void;
+  user: User;
   providers: ModelProvider[];
-  addProvider: (p: ModelProvider) => void;
-  removeProvider: (id: string) => void;
-  updateProvider: (p: ModelProvider) => void;
+  addProvider: (p: ModelProvider) => Promise<void>;
+  removeProvider: (id: string) => Promise<void>;
+  updateProvider: (p: ModelProvider) => Promise<void>;
   currentTask: TranslationTask | null;
   setCurrentTask: (t: TranslationTask | null) => void;
   updateCurrentTask: (partial: Partial<TranslationTask>) => void;
   taskHistory: TranslationTask[];
-  addToHistory: (t: TranslationTask) => void;
+  addToHistory: (t: TranslationTask) => Promise<void>;
   updateHistoryTask: (id: string, partial: Partial<TranslationTask>) => void;
   startBackgroundTranslation: (task: TranslationTask) => void;
 }
@@ -106,47 +138,112 @@ export function useApp() {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user] = useState<User>({ id: "local-user", name: "Local User" });
   const [providers, setProviders] = useState<ModelProvider[]>([]);
   const [currentTask, setCurrentTask] = useState<TranslationTask | null>(null);
   const [taskHistory, setTaskHistory] = useState<TranslationTask[]>([]);
   const activeTranslations = useRef<Set<string>>(new Set());
 
-  const login = useCallback(() => {
-    setUser({
-      id: "mock-user-1",
-      name: "Demo User",
-      email: "demo@example.com",
-      avatar: "",
+  // 启动时从 API 加载 providers
+  useEffect(() => {
+    providersApi.list().then((apiProviders) => {
+      setProviders(apiProviders.map(apiProviderToFrontend));
+    }).catch((e) => {
+      console.error("Failed to load providers:", e);
     });
   }, []);
 
-  const logout = useCallback(() => setUser(null), []);
-
-  const addProvider = useCallback((p: ModelProvider) => {
-    setProviders((prev) => [...prev, p]);
+  // 启动时从 API 加载 taskHistory
+  useEffect(() => {
+    tasksApi.list(1, 50).then(({ items }) => {
+      setTaskHistory(items.map(apiTaskToFrontend));
+    }).catch((e) => {
+      console.error("Failed to load tasks:", e);
+    });
   }, []);
 
-  const removeProvider = useCallback((id: string) => {
-    setProviders((prev) => prev.filter((p) => p.id !== id));
+  const addProvider = useCallback(async (p: ModelProvider) => {
+    try {
+      const created = await providersApi.create({
+        name: p.name,
+        base_url: p.baseUrl,
+        api_key: p.apiKey,
+      });
+      setProviders((prev) => [...prev, apiProviderToFrontend(created)]);
+    } catch (e) {
+      const msg = e instanceof ApiError ? e.message : "保存失败";
+      toast.error(msg);
+      throw e;
+    }
   }, []);
 
-  const updateProvider = useCallback((p: ModelProvider) => {
-    setProviders((prev) => prev.map((old) => (old.id === p.id ? p : old)));
+  const removeProvider = useCallback(async (id: string) => {
+    try {
+      await providersApi.delete(id);
+      setProviders((prev) => prev.filter((p) => p.id !== id));
+    } catch (e) {
+      const msg = e instanceof ApiError ? e.message : "删除失败";
+      toast.error(msg);
+      throw e;
+    }
+  }, []);
+
+  const updateProvider = useCallback(async (p: ModelProvider) => {
+    try {
+      const updated = await providersApi.update(p.id, {
+        name: p.name,
+        base_url: p.baseUrl,
+        // 只在用户填写了新 key 时才传递（非掩码值）
+        ...(p.apiKey && p.apiKey !== "••••••" ? { api_key: p.apiKey } : {}),
+      });
+      setProviders((prev) =>
+        prev.map((old) => (old.id === p.id ? apiProviderToFrontend(updated) : old))
+      );
+    } catch (e) {
+      const msg = e instanceof ApiError ? e.message : "更新失败";
+      toast.error(msg);
+      throw e;
+    }
   }, []);
 
   const updateCurrentTask = useCallback((partial: Partial<TranslationTask>) => {
     setCurrentTask((prev) => (prev ? { ...prev, ...partial } : null));
   }, []);
 
-  const addToHistory = useCallback((t: TranslationTask) => {
-    setTaskHistory((prev) => {
-      const exists = prev.find((p) => p.id === t.id);
-      if (exists) {
-        return prev.map((p) => (p.id === t.id ? t : p));
-      }
-      return [t, ...prev];
-    });
+  const addToHistory = useCallback(async (t: TranslationTask) => {
+    try {
+      const created = await tasksApi.create({
+        input_type: t.inputType,
+        source_file_name: t.sourceFileName,
+        video_url: t.videoUrl,
+        target_language: t.targetLanguage,
+        target_region: t.targetRegion,
+        translation_model_id: t.translationModelId || undefined,
+        glossary_model_id: t.glossaryModelId || undefined,
+      });
+      const frontendTask: TranslationTask = {
+        ...t,
+        id: created.id,
+        createdAt: new Date(created.created_at),
+      };
+      setTaskHistory((prev) => {
+        const exists = prev.find((p) => p.id === frontendTask.id);
+        if (exists) {
+          return prev.map((p) => (p.id === frontendTask.id ? frontendTask : p));
+        }
+        return [frontendTask, ...prev];
+      });
+    } catch (e) {
+      // 创建任务失败时回退到本地状态
+      console.error("Failed to create task via API, using local state:", e);
+      setTaskHistory((prev) => {
+        const exists = prev.find((p) => p.id === t.id);
+        if (exists) {
+          return prev.map((p) => (p.id === t.id ? t : p));
+        }
+        return [t, ...prev];
+      });
+    }
   }, []);
 
   const updateHistoryTask = useCallback((id: string, partial: Partial<TranslationTask>) => {
@@ -165,7 +262,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const translatingTask = { ...task, status: "translating" as TaskStatus, completedSegments: 0 };
     addToHistory(translatingTask);
 
-    // Run translation in background
+    // Run translation in background (Mock implementation)
     const runTranslation = async () => {
       const total = task.totalSegments;
       const subtitles = [...task.subtitles];
@@ -202,11 +299,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         action: {
           label: "查看结果",
           onClick: () => {
-            // Set as current task so result page can show it
-            setCurrentTask((prev) => {
-              // Find the latest version from history
-              return prev;
-            });
+            setCurrentTask((prev) => prev);
           },
         },
         duration: 8000,
@@ -220,8 +313,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     <AppContext.Provider
       value={{
         user,
-        login,
-        logout,
         providers,
         addProvider,
         removeProvider,

@@ -1,4 +1,4 @@
-import { Languages, Settings, History, LogOut, Plus } from "lucide-react";
+import { Languages, Settings, History, Plus } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ const NAV_ITEMS = [
 ];
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const { user, logout } = useApp();
+  const { user } = useApp();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -53,23 +53,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
                 </Button>
               );
             })}
-            {user && (
-              <div className="ml-2 flex items-center gap-2 border-l border-border/40 pl-3">
-                <Avatar className="h-7 w-7 ring-2 ring-primary/20">
-                  <AvatarFallback className="gradient-primary text-xs font-semibold text-primary-foreground">
-                    {user.name[0]}
-                  </AvatarFallback>
-                </Avatar>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-8 w-8 text-muted-foreground hover:text-foreground transition-colors"
-                  onClick={logout}
-                >
-                  <LogOut className="h-4 w-4" />
-                </Button>
-              </div>
-            )}
+            <div className="ml-2 flex items-center gap-2 border-l border-border/40 pl-3">
+              <Avatar className="h-7 w-7 ring-2 ring-primary/20">
+                <AvatarFallback className="gradient-primary text-xs font-semibold text-primary-foreground">
+                  {user.name[0]}
+                </AvatarFallback>
+              </Avatar>
+            </div>
           </nav>
         </div>
       </header>

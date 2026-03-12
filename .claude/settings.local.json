@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc -l \"C:\\\\Users\\\\PC\\\\SubTranslate\\\\src\\\\components\\\\ui\"/*.tsx | tail -1)",
+      "Bash(python -c \"import ast; ast.parse\\(open\\('C:/Users/PC/SubTranslate/backend/app/services/llm_service.py'\\).read\\(\\)\\); print\\('syntax OK'\\)\")",
+      "mcp__ide__getDiagnostics",
+      "Bash(cd C:/Users/PC/SubTranslate/backend && python -c \"\nimport sys\nsys.path.insert\\(0, '.'\\)\nfrom app.models import ModelProvider, TranslationTask, GlossaryEntry, SubtitleEntry\nprint\\('All models imported successfully'\\)\nprint\\('ModelProvider table:', ModelProvider.__tablename__\\)\nprint\\('TranslationTask table:', TranslationTask.__tablename__\\)\nprint\\('GlossaryEntry table:', GlossaryEntry.__tablename__\\)\nprint\\('SubtitleEntry table:', SubtitleEntry.__tablename__\\)\n\" 2>&1)",
+      "Bash(cd C:/Users/PC/SubTranslate/backend && pip install pydantic-settings --quiet 2>&1 | tail -3 && python -c \"\nimport sys\nsys.path.insert\\(0, '.'\\)\nfrom app.models import ModelProvider, TranslationTask, GlossaryEntry, SubtitleEntry\nprint\\('All models imported successfully'\\)\nprint\\('ModelProvider columns:', [c.name for c in ModelProvider.__table__.columns]\\)\nprint\\('TranslationTask columns:', [c.name for c in TranslationTask.__table__.columns]\\)\nprint\\('GlossaryEntry columns:', [c.name for c in GlossaryEntry.__table__.columns]\\)\nprint\\('SubtitleEntry columns:', [c.name for c in SubtitleEntry.__table__.columns]\\)\n\" 2>&1)",
+      "Bash(cd C:/Users/PC/SubTranslate/backend && python -m alembic check 2>&1)",
+      "Bash(cd /c/Users/PC/SubTranslate/backend && pip install -r requirements.txt 2>&1 | tail -20)",
+      "Bash(cd C:/Users/PC/SubTranslate/backend && python -m alembic current 2>&1)",
+      "Bash(pip install:*)",
+      "Bash(cd C:/Users/PC/SubTranslate/backend && python -m alembic upgrade head 2>&1)",
+      "Bash(cd C:/Users/PC/SubTranslate/backend && python -c \"\nimport sqlite3\nconn = sqlite3.connect\\('./data/subtitle_translator.db'\\)\ncursor = conn.cursor\\(\\)\ncursor.execute\\(\\\\\"SELECT name FROM sqlite_master WHERE type='table' ORDER BY name\\\\\"\\)\nprint\\('Tables created:', [row[0] for row in cursor.fetchall\\(\\)]\\)\nconn.close\\(\\)\n\" 2>&1)",
+      "Bash(python -c \"from app.main import app; print\\('✓ Import successful'\\)\" 2>&1)",
+      "Bash(python -c \"import sys; sys.path.insert\\(0, '.'\\); from app.main import app; print\\('Import successful'\\)\" 2>&1)",
+      "Bash(timeout 10 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 2>&1 || echo \"Server started successfully\")",
+      "Bash(curl -s http://localhost:8000/health | head -1)",
+      "Bash(curl -sL http://127.0.0.1:8002/api/providers/ 2>/dev/null\ncurl -sL http://127.0.0.1:8002/api/tasks/ 2>/dev/null)"
+    ]
+  }
+}
